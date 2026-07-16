@@ -1,0 +1,38 @@
+name: Build Windows EXE
+
+# 触发条件：当推送代码到 main 分支时，或者手动在 GitHub 仓库的 Actions 页面点击运行时触发
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+      # 1. 检出代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. 设置 Python 环境
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11' # 使用 Python 3.11 版本
+
+      # 3. 安装打包依赖
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      # 4. 执行打包命令
+      - name: Build EXE
+        run: pyinstaller --onefile --windowed spiral_calendar.py
+
+      # 5. 上传构建好的 exe 文件作为 Artifact
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpiralCalendar-EXE
+          path: dist/spiral_calendar.exe # 打包后 exe 文件的存放路径
